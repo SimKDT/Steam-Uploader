@@ -9,7 +9,9 @@
                 "PROJECT_VERSION_MAJOR=0",
                 "PROJECT_VERSION_MINOR=0",
                 "PROJECT_VERSION_PATCH=0",
-                "PROJECT_VERSION=\"_CURRENT_VERSION\""
+                "PROJECT_VERSION=\"_CURRENT_VERSION\"",
+                "PROJECT_NAME=\"_PROJECT_NAME\"",
+                "PROJECT_DESCRIPTION=\"_PROJECT_DESCRIPTION\""
             ],
             "cStandard": "gnu17",
             "cppStandard": "gnu++17",

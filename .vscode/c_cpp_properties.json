@@ -1,0 +1,20 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**"
+            ],
+            "defines": [
+                "PROJECT_VERSION_MAJOR=0",
+                "PROJECT_VERSION_MINOR=0",
+                "PROJECT_VERSION_PATCH=0",
+                "PROJECT_VERSION=\"_CURRENT_VERSION\""
+            ],
+            "cStandard": "gnu17",
+            "cppStandard": "gnu++17",
+            "intelliSenseMode": "linux-clang-x64"
+        }
+    ],
+    "version": 4
+}

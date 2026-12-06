@@ -97,6 +97,7 @@ int Uploader::UpdateItem(const std::optional<fs::path> &descriptionPath,
     bool success = true;
     success &= SetItemDescription(updateHandle, descriptionPath);
     success &= SetItemPreview(updateHandle, previewPath);
+    success &= SetItemContent(updateHandle, contentPath);
     success &= SetItemTitle(updateHandle, title);
     success &= SetItemVisibility(updateHandle, visibility);
     success &= SetTags(updateHandle, tags);

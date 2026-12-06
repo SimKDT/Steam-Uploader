@@ -239,7 +239,12 @@ bool Uploader::SetItemVisibility(const UGCUpdateHandle_t handle,
     if (*visibility < k_ERemoteStoragePublishedFileVisibilityPublic ||
         *visibility > k_ERemoteStoragePublishedFileVisibilityUnlisted)
     {
-        spdlog::error("Invalid visibility with value ({}). Must be between 0 and 3!", *visibility);
+        spdlog::error(
+            "Invalid visibility with value ({}). Must be between {} and {}!",
+            *visibility,
+            static_cast<int>(k_ERemoteStoragePublishedFileVisibilityPublic),
+            static_cast<int>(k_ERemoteStoragePublishedFileVisibilityUnlisted)
+        );
         return false;
     }
 

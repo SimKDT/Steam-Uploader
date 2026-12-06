@@ -94,13 +94,16 @@ int Uploader::UpdateItem(const std::optional<fs::path> &descriptionPath,
 {
     UGCUpdateHandle_t updateHandle = CreateUpdateHandle(this->m_workshopID);
 
-    SetItemDescription(updateHandle, descriptionPath);
-    SetItemPreview(updateHandle, previewPath);
-    SetItemContent(updateHandle, contentPath);
-    SetItemTitle(updateHandle, title);
-    SetItemVisibility(updateHandle, visibility);
-    SetTags(updateHandle, tags);
-    SetUploadLanguage(updateHandle, language);
+    bool success = true;
+    success &= SetItemDescription(updateHandle, descriptionPath);
+    success &= SetItemPreview(updateHandle, previewPath);
+    success &= SetItemTitle(updateHandle, title);
+    success &= SetItemVisibility(updateHandle, visibility);
+    success &= SetTags(updateHandle, tags);
+    success &= SetUploadLanguage(updateHandle, language);
+    if (!success) {
+        return -1;
+    }
 
     // Patch notes
     std::string patchNote;
@@ -136,7 +139,7 @@ UGCUpdateHandle_t Uploader::CreateUpdateHandle(const PublishedFileId_t workshopI
 bool Uploader::SetItemTitle(const UGCUpdateHandle_t handle, const std::optional<std::string> &title)
 {
     if (!title.has_value()) {
-        return false;
+        return true;
     }
 
     if (title->size() > k_cchPublishedDocumentTitleMax) {
@@ -157,7 +160,7 @@ bool Uploader::SetItemDescription(const UGCUpdateHandle_t handle,
     const std::optional<fs::path> &descriptionFile)
 {
     if (!descriptionFile.has_value()) {
-        return false;
+        return true;
     }
 
     const auto pathStr = descriptionFile->string();
@@ -185,7 +188,7 @@ bool Uploader::SetItemContent(const UGCUpdateHandle_t handle,
     const std::optional<fs::path> &contentPath)
 {
     if (!contentPath.has_value()) {
-        return false;
+        return true;
     }
 
     const auto pathStr = contentPath->string();
@@ -206,7 +209,7 @@ bool Uploader::SetItemPreview(const UGCUpdateHandle_t handle,
     const std::optional<fs::path> &previewFile)
 {
     if (!previewFile.has_value()) {
-        return false;
+        return true;
     }
 
     const auto pathStr = previewFile->string();
@@ -233,7 +236,7 @@ bool Uploader::SetItemVisibility(const UGCUpdateHandle_t handle,
     const std::optional<int8_t> visibility)
 {
     if (!visibility.has_value()) {
-        return false;
+        return true;
     }
 
     if (*visibility < k_ERemoteStoragePublishedFileVisibilityPublic ||
@@ -261,7 +264,7 @@ bool Uploader::SetTags(const UGCUpdateHandle_t handle,
     const std::optional<std::vector<std::string>> &tags)
 {
     if (!tags.has_value()) {
-        return false;
+        return true;
     }
 
     std::vector<const char *> tagsCstr{};
@@ -286,7 +289,7 @@ bool Uploader::SetUploadLanguage(const UGCUpdateHandle_t handle,
     const std::optional<std::string> &language)
 {
     if (!language.has_value() || *language == "english") {
-        return false;
+        return true;
     }
 
     if (!IsValidSteamLanguageCode(*language)) {
@@ -311,7 +314,7 @@ void Uploader::SubmitItemUpdate(const UGCUpdateHandle_t updateHandle, const std:
 
 // used to check the current upload status
 bool Uploader::CheckProgress(const UGCUpdateHandle_t updateHandle,
-    EItemUpdateStatus *previousUpdateStatus)
+    EItemUpdateStatus* previousUpdateStatus)
 {
     uint64 bytesProcessed = 0;
     uint64 bytes = 0;

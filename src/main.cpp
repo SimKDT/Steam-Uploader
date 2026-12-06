@@ -9,6 +9,7 @@
 
 #include "steam/steam_api.h"
 
+#include <iostream>
 #include <string>
 
 // NOTE: Project macros are defined in CMake! Change it there.
@@ -38,7 +39,8 @@ int main(const int argc, const char *argv[])
     cxxopts::Options options(PROJECT_NAME, PROJECT_DESCRIPTION);
     options.add_options()
         ("h,help", "Shows help message with program usage.")
-        ("verbose", "Enables verbose logging.")
+        ("V,verbose", "Enables verbose logging.")
+        ("version", "Shows the current version of the program.")
         ("U,update", "Force update SteamUploader to the latest version.");
     options.add_options("UGC")
         ("a,appID", "App ID of the game", cxxopts::value<AppId_t>()->default_value("0"))
@@ -130,6 +132,11 @@ int main(const int argc, const char *argv[])
     //     perform_update();
     //     return 0;
     // }
+
+    if (opts.count("version")) {
+        std::cout << PROJECT_VERSION << '\n';
+        return 0;
+    }
 
     // show help and exit if no arguments given
     if (opts.count("help") || opts.count("appID") <= 0 ||

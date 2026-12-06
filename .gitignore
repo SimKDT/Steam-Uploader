@@ -1,19 +1,5 @@
-# Everything ignored
-!/*.md
+# SteamUploader
+steam_appid.txt
 
-build
-.ignore
-
-!/.github
-!/cmake
-!/cmake/cpm
-!/include
-!/lib
-!/src
-!/packages
-
-!/.clang-format
-!/.clang-tidy
-!/.gitignore
-!/CMakeLists.txt
-!/Enums.ods
+# build process
+build/

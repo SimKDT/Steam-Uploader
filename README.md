@@ -1,12 +1,9 @@
 # Steam Uploader
 
-> [!NOTE]
-> This tool is a work in progress. Please notify us of any bugs via the issues page.
-
 > [!IMPORTANT]
 > x86 architecture is NOT supported!
 
-A CLI tool to update items on the Steam Workshop independently from the game.
+A CLI tool to update items on the Steam Workshop independently from any in-game uploader.
 Most workshop features are supported, but more are on their way!
 
 This tool is confirmed working on:
@@ -55,33 +52,35 @@ If you need to view the short versions of these parameters, see the help page of
 > [!IMPORTANT]
 > The parameters listed below are mandatory.
 
-| Argument                  | Description                                                                                        |
-| ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `--appID appID`           | The [App ID](https://pzwiki.net/wiki/App_ID) for your game.                                        |
-| `--workshopID workshopID` | The [Workshop ID](https://pzwiki.net/wiki/Workshop_ID) of your item. Overwritten by using `--new`. |
+| Argument                     | Description                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| `-a,--appID appID`           | The [App ID](https://pzwiki.net/wiki/App_ID) for your game.                                     |
+| `-w,--workshopID workshopID` | The [Workshop ID](https://pzwiki.net/wiki/Workshop_ID) of your item. Incompatible with `--new`. |
 
 > [!IMPORTANT]
 > The parameters listed below are optional, but at least one is required.
 > You can use these to update specific elements of your workshop item.
 
-| Argument                | Description                                                                                                                                                                                                                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--description path`    | Path to a text file which holds the description. The description uses [BBCode](https://pzwiki.net/wiki/BBCode).                                                                                                                                                                                               |
-| `--preview path`        | Path to a preview image or gif to upload of suggested format JPG/PNG/GIF. File size limit of 1 MiB.                                                                                                                                                                                                           |
-| `--content path`        | Path to the folder of the content to upload.                                                                                                                                                                                                                                                                  |
-| `--title title`         | Title of the workshop item.                                                                                                                                                                                                                                                                                   |
-| `--visibility num`      | Visibility of the item on the workshop:<br/>`0` - Public (default)<br/>`1` - Friends Only<br/>`2` - Private/Hidden<br/>`3` - Unlisted                                                                                                                                                                         |
-| `--tags tag1,tag2,tag3` | A comma-separated list of tags to apply for the workshop item. The tag list will be cleared if this is empty (specified by `--tags ""`).<br/>Only the tags predefined by the developers should be used. Find the list of tags on the game's workshop page via the "Browse By Tags" section on the right side. |
-| `--new`                 | Creates a new workshop item and thus a new workshop ID which is used to update other fields (description, preview, etc).<br/>This parameter can be called alone which will create an empty Workshop item without anything on the Workshop page which is hidden by default.                                    |
+| Argument                   | Description                                                                                                                                                                                                                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-d,--description path`    | Path to a text file which holds the description. The description uses [BBCode](https://pzwiki.net/wiki/BBCode).                                                                                                                                                                                               |
+| `-p,--preview path`        | Path to a preview image or gif to upload of suggested format JPG/PNG/GIF. File size limit of 1 MiB.                                                                                                                                                                                                           |
+| `-c,--content path`        | Path to the folder of the content to upload.                                                                                                                                                                                                                                                                  |
+| `-t,--title title`         | Title of the workshop item.                                                                                                                                                                                                                                                                                   |
+| `-v,--visibility num`      | Visibility of the item on the workshop:<br/>`0` - Public (default)<br/>`1` - Friends Only<br/>`2` - Private/Hidden<br/>`3` - Unlisted                                                                                                                                                                         |
+| `-T,--tags tag1,tag2,tag3` | A comma-separated list of tags to apply for the workshop item. The tag list will be cleared if this is empty (specified by `--tags ""`).<br/>Only the tags predefined by the developers should be used. Find the list of tags on the game's workshop page via the "Browse By Tags" section on the right side. |
+| `-n,--new`                 | Creates a new workshop item and thus a new workshop ID which is used to update other fields (description, preview, etc).<br/>This parameter can be called alone which will create an empty Workshop item without anything on the Workshop page which is hidden by default.                                    |
 
 > [!NOTE]
 > The parameters listed below are optional.
 
-| Argument                  | Description                                                                                                                                                                                                                                                                                                                                 |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--patchNote path`        | Path to a text file which holds the patch note of the update. This is supposedly only needed if you upload new content. The patch note uses [BBCode](https://pzwiki.net/wiki/BBCode).                                                                                                                                                       |
-| `--language languageCode` | Specify the target workshop language for the title and description of this upload by using the correct [API language code](https://partner.steamgames.com/doc/store/localization/languages).<br/>By default, it is set to `english`.<br/>Steam supports different languages for workshop pages based on the viewer's language set in Steam. |
-
+| Argument                     | Description                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-P,--patchNote path`        | Path to a text file which holds the patch note of the update. This is supposedly only needed if you upload new content. The patch note uses [BBCode](https://pzwiki.net/wiki/BBCode).                                                                                                                                                       |
+| `-L,--language languageCode` | Specify the target workshop language for the title and description of this upload by using the correct [API language code](https://partner.steamgames.com/doc/store/localization/languages).<br/>By default, it is set to `english`.<br/>Steam supports different languages for workshop pages based on the viewer's language set in Steam. |
+| `-D,--dry-run`               | Perform a dry run of the upload process without actually making any changes to the workshop item. This is useful for testing and verifying your upload parameters before committing them.                                                                                                                                                   |
+| `--version`                  | Print the version of the tool in the console.                                                                                                                                                                                                                                                                                               |
+| `-V,--verbose`               | Enable verbose output during the upload process, providing more detailed information about the steps being performed.                                                                                                                                                                                                                       |
 ## Examples
 
 Consider a workshop item `123456789` for Project Zomboid (appid 108600) that follows Project Zomboid's [mod structure](https://pzwiki.net/wiki/Mod_structure)).
@@ -180,7 +179,7 @@ cd build
 cpack -G ZIP -C Release
 ```
 
-## Contact
+## Contact and license
 
 The tool was created by me (discord: simkdt) for the Project Zomboid modding community.
 You can find us on the [Unofficial Modding Discord](https://pzwiki.net/wiki/Unofficial_Modding_Discord) of Project Zomboid.

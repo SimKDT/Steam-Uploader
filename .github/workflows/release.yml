@@ -66,35 +66,14 @@ jobs:
         env:
           VCPKG_ROOT: ${{ github.workspace }}/vcpkg
         run: |
-          cmake -S . -B build -G Ninja -D CMAKE_BUILD_TYPE=Release
-          cmake --build build
+          make linux
 
       # Windows build
       - name: Build on Windows
         if: matrix.os == 'windows-latest'
         shell: bash
         run: |
-          mkdir -p build/bin
-          g++ -O2 $(find ./src -name '*.cpp') \
-            -o ./build/bin/SteamUploader.exe \
-            -I. \
-            -I./packages/steam/public \
-            -I./packages/spdlog/include \
-            -I./curl-prebuilt/include \
-            -I./packages/json/single_include \
-            -I./packages/cxxopts/include \
-            -L./packages/steam/redistributable_bin/win64 -lsteam_api64 \
-            -L./curl-prebuilt/lib -lcurl \
-            -lws2_32 -lwldap32 -lwinmm -lcrypt32 \
-            -Wl,-rpath,'$ORIGIN' \
-            -static-libgcc -static-libstdc++ \
-            -pthread \
-            -DPROJECT_NAME="\"SteamUploader\"" \
-            -DPROJECT_DESCRIPTION="\"A CLI tool to update UGC on the Steam workshop\"" \
-            -DPROJECT_VERSION="\"0.6.0\"" \
-            -DPROJECT_VERSION_MAJOR=0 \
-            -DPROJECT_VERSION_MINOR=6 \
-            -DPROJECT_VERSION_PATCH=0
+          make windows
 
       # Move and zip built files
       - name: Move and zip built files for Windows

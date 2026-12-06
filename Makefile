@@ -1,0 +1,37 @@
+.PHONY: help linux windows
+.ONESHELL:
+
+SHELL := /bin/bash
+
+help:
+	@echo "Steam Uploader"
+	@echo "Available targets:"
+	@echo "  linux       Build Steam Uploader for Linux"
+	@echo "  windows     Build Steam Uploader for Windows"
+
+linux:
+	cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+	cmake --build build
+
+windows:
+	mkdir -p build/bin
+	g++ -O2 $(find ./src -name '*.cpp') \
+		-o ./build/bin/SteamUploader.exe \
+		-I. \
+		-I./packages/steam/public \
+		-I./packages/spdlog/include \
+		-I./curl-prebuilt/include \
+		-I./packages/json/single_include \
+		-I./packages/cxxopts/include \
+		-L./packages/steam/redistributable_bin/win64 -lsteam_api64 \
+		-L./curl-prebuilt/lib -lcurl \
+		-lws2_32 -lwldap32 -lwinmm -lcrypt32 \
+		-Wl,-rpath,'$ORIGIN' \
+		-static-libgcc -static-libstdc++ \
+		-pthread \
+		-DPROJECT_NAME="\"SteamUploader\"" \
+		-DPROJECT_DESCRIPTION="\"A CLI tool to update UGC on the Steam workshop\"" \
+		-DPROJECT_VERSION="\"0.6.0\"" \
+		-DPROJECT_VERSION_MAJOR=0 \
+		-DPROJECT_VERSION_MINOR=6 \
+		-DPROJECT_VERSION_PATCH=0

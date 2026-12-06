@@ -22,7 +22,7 @@ set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
 set(SteamUploader_NAME "SteamUploader")
 set(SteamUploader_DESC "A CLI tool to update UGC on the Steam workshop")
 set(SteamUploader_VERSION 0.6.0)
-set(SteamUploader_VENDOR "SirDoggyJvla")
+set(SteamUploader_VENDOR "SimKDT")
 
 # CMake build variables
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)

@@ -122,7 +122,7 @@ int main(const int argc, const char *argv[])
         spdlog::warn("A new version ({}) is available!", latestVersion);
 
         // if (!update) {
-            spdlog::warn("Run with -U/--update to update or download it from: https://github.com/sirdoggyjvla/Steam-Uploader/releases");
+            spdlog::warn("Run with -U/--update to update or download it from: https://github.com/simkdt/Steam-Uploader/releases");
         // }
     }
 

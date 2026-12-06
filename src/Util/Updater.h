@@ -22,7 +22,7 @@ inline std::string fetch_latest_version()
     if (CURL *curl = curl_easy_init()) {
         // NOTE: GitHub API requires a user agent!
         curl_easy_setopt(curl, CURLOPT_URL,
-            "https://api.github.com/repos/sirdoggyjvla/Steam-Uploader/releases/latest");
+            "https://api.github.com/repos/simkdt/Steam-Uploader/releases/latest");
         curl_easy_setopt(curl, CURLOPT_USERAGENT, "Steam-Uploader");
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, &readBuffer);
@@ -70,7 +70,7 @@ inline void perform_update()
         curl_easy_setopt(curl, CURLOPT_CAINFO, "cacert.pem");
 #endif
         curl_easy_setopt(curl, CURLOPT_URL,
-            "https://api.github.com/repos/sirdoggyjvla/Steam-Uploader/releases/latest");
+            "https://api.github.com/repos/simkdt/Steam-Uploader/releases/latest");
         curl_easy_setopt(curl, CURLOPT_USERAGENT, "Steam-Uploader");
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, &json_data);

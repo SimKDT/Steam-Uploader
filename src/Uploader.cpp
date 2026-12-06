@@ -121,9 +121,13 @@ int Uploader::UpdateItem(const std::optional<fs::path> &descriptionPath,
 
     // Continually monitor and update item status for errors until it's complete.
     EItemUpdateStatus previousUpdateStatus = k_EItemUpdateStatusInvalid;
-    while (CheckProgress(updateHandle, &previousUpdateStatus)) {
+    while (true) {
+        bool isValid = CheckProgress(updateHandle, &previousUpdateStatus);
         SteamAPI_RunCallbacks();
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));        
+        if (!isValid) {
+            break;
+        }
     }
 
     // Cleanup after update.

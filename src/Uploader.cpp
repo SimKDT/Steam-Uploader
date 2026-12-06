@@ -121,11 +121,27 @@ int Uploader::UpdateItem(const std::optional<fs::path> &descriptionPath,
 
     // Continually monitor and update item status for errors until it's complete.
     EItemUpdateStatus previousUpdateStatus = k_EItemUpdateStatusInvalid;
+    auto initTime = std::chrono::steady_clock::now();
     while (true) {
-        bool isValid = CheckProgress(updateHandle, &previousUpdateStatus);
+        const auto [isValid, eItemUpdateStatus] = CheckProgress(updateHandle);
         SteamAPI_RunCallbacks();
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));        
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+        const bool statusChanged = eItemUpdateStatus != previousUpdateStatus;
+        if (isValid && statusChanged) {
+            spdlog::info("Update status: {}", EItemUpdateStatus_getDescription(eItemUpdateStatus));
+            previousUpdateStatus = eItemUpdateStatus;
+        }
+
         if (!isValid) {
+            break;
+        }
+        if (statusChanged) {
+            initTime = std::chrono::steady_clock::now();
+        }
+        const auto elapsedTime = std::chrono::steady_clock::now() - initTime;
+        if (elapsedTime > std::chrono::seconds(30)) {
+            spdlog::error("Update process timed out after 30 seconds.");
             break;
         }
     }
@@ -318,8 +334,7 @@ void Uploader::SubmitItemUpdate(const UGCUpdateHandle_t updateHandle, const std:
 }
 
 // used to check the current upload status
-bool Uploader::CheckProgress(const UGCUpdateHandle_t updateHandle,
-    EItemUpdateStatus* previousUpdateStatus)
+std::pair<bool, EItemUpdateStatus> Uploader::CheckProgress(const UGCUpdateHandle_t updateHandle)
 {
     uint64 bytesProcessed = 0;
     uint64 bytes = 0;
@@ -328,13 +343,7 @@ bool Uploader::CheckProgress(const UGCUpdateHandle_t updateHandle,
 
     const bool isValid = eItemUpdateStatus != k_EItemUpdateStatusInvalid;
 
-    if (isValid && eItemUpdateStatus != *previousUpdateStatus) {
-        spdlog::info("Update status: {}", EItemUpdateStatus_getDescription(eItemUpdateStatus));
-
-        *previousUpdateStatus = eItemUpdateStatus;
-    }
-
-    return eItemUpdateStatus != k_EItemUpdateStatusInvalid;
+    return std::pair(isValid, eItemUpdateStatus);
 }
 
 // create new workshop item

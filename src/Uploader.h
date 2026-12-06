@@ -23,8 +23,7 @@ public:
 
     bool InitSteamAPI();
     static bool ShutdownSteamAPI();
-    static bool CheckProgress(UGCUpdateHandle_t updateHandle,
-        EItemUpdateStatus *previousUpdateStatus);
+    static std::pair<bool, EItemUpdateStatus> CheckProgress(UGCUpdateHandle_t updateHandle);
 
 private:
     PublishedFileId_t m_workshopID;

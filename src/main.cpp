@@ -146,16 +146,30 @@ int main(const int argc, const char *argv[])
     const auto appID = opts["appID"].as<AppId_t>();
     const auto workshopID = opts["workshopID"].as_optional<PublishedFileId_t>();
 
-    const auto descriptionPath = opts["description"].as_optional<std::filesystem::path>();
-    const auto previewPath = opts["preview"].as_optional<std::filesystem::path>();
-    const auto contentPath = opts["content"].as_optional<std::filesystem::path>();
+    auto descriptionPath = opts["description"].as_optional<std::filesystem::path>();
+    auto previewPath = opts["preview"].as_optional<std::filesystem::path>();
+    auto contentPath = opts["content"].as_optional<std::filesystem::path>();
     const auto title = opts["title"].as_optional<std::string>();
     const auto visibility = opts["visibility"].as_optional<int8_t>();
     const auto tags = opts["tags"].as_optional<std::vector<std::string>>();
 
     const auto createNewUgc = opts["new"].as<bool>();
-    const auto patchNotePath = opts["patchNote"].as_optional<std::filesystem::path>();
+    auto patchNotePath = opts["patchNote"].as_optional<std::filesystem::path>();
     const auto language = opts["language"].as<std::string>();
+
+    // resolve all paths to absolute paths
+    if (descriptionPath.has_value()) {
+        descriptionPath = fs::canonical(*descriptionPath);
+    }
+    if (previewPath.has_value()) {
+        previewPath = fs::canonical(*previewPath);
+    }
+    if (contentPath.has_value()) {
+        contentPath = fs::canonical(*contentPath);
+    }
+    if (patchNotePath.has_value()) {
+        patchNotePath = fs::canonical(*patchNotePath);
+    }
 
     bool anyParam = anyHasValue(descriptionPath, previewPath, contentPath, title, visibility, tags);
 

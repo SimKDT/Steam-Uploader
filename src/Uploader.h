@@ -19,7 +19,8 @@ public:
         const std::optional<fs::path> &previewPath, const std::optional<fs::path> &contentPath,
         const std::optional<std::string> &title, std::optional<int8_t> visibility,
         const std::optional<std::vector<std::string>> &tags,
-        const std::optional<fs::path> &patchNotePath, const std::optional<std::string> &language);
+        const std::optional<fs::path> &patchNotePath, const std::optional<std::string> &language,
+        const bool dryRun);
 
     bool InitSteamAPI();
     static bool ShutdownSteamAPI();

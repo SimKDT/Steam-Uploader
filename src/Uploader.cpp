@@ -90,8 +90,9 @@ int Uploader::UpdateItem(const std::optional<fs::path> &descriptionPath,
     const std::optional<fs::path> &previewPath, const std::optional<fs::path> &contentPath,
     const std::optional<std::string> &title, const std::optional<int8_t> visibility,
     const std::optional<std::vector<std::string>> &tags,
-    const std::optional<fs::path> &patchNotePath, const std::optional<std::string> &language)
-{
+    const std::optional<fs::path> &patchNotePath, const std::optional<std::string> &language,
+    const bool dryRun
+) {
     UGCUpdateHandle_t updateHandle = CreateUpdateHandle(this->m_workshopID);
 
     bool success = true;
@@ -117,7 +118,11 @@ int Uploader::UpdateItem(const std::optional<fs::path> &descriptionPath,
     }
 
     // Submit update to the workshop item.
-    SubmitItemUpdate(updateHandle, patchNote);
+    if (dryRun) {
+        spdlog::info("Dry run enabled - skipping actual submission of item update.");
+    } else {
+        SubmitItemUpdate(updateHandle, patchNote);
+    }
 
     // Continually monitor and update item status for errors until it's complete.
     EItemUpdateStatus previousUpdateStatus = k_EItemUpdateStatusInvalid;

@@ -41,7 +41,8 @@ int main(const int argc, const char *argv[])
         ("h,help", "Shows help message with program usage.")
         ("V,verbose", "Enables verbose logging.")
         ("version", "Shows the current version of the program.")
-        ("U,update", "Force update SteamUploader to the latest version.");
+        ("U,update", "Force update SteamUploader to the latest version.")
+        ("D,dry-run", "Performs a dry run without actually uploading anything.");
     options.add_options("UGC")
         ("a,appID", "App ID of the game", cxxopts::value<AppId_t>()->default_value("0"))
         (
@@ -152,6 +153,7 @@ int main(const int argc, const char *argv[])
 
     const auto appID = opts["appID"].as<AppId_t>();
     const auto workshopID = opts["workshopID"].as_optional<PublishedFileId_t>();
+    const auto dryRun = opts["dry-run"].as<bool>();
 
     auto descriptionPath = opts["description"].as_optional<std::filesystem::path>();
     auto previewPath = opts["preview"].as_optional<std::filesystem::path>();
@@ -198,7 +200,7 @@ int main(const int argc, const char *argv[])
     // update parameters if needed
     if (anyParam) {
         return uploader.UpdateItem(descriptionPath, previewPath, contentPath, title, visibility, tags,
-        patchNotePath, language);
+        patchNotePath, language, dryRun);
     }
     return 0;
 }

@@ -145,14 +145,15 @@ int Uploader::UpdateItem(const std::optional<fs::path> &descriptionPath,
             initTime = std::chrono::steady_clock::now();
         }
         const auto elapsedTime = std::chrono::steady_clock::now() - initTime;
+        if (dryRun && elapsedTime > std::chrono::seconds(2)) {
+            spdlog::info("Dry run enabled - timeout after 2 seconds.");
+            break;
+        }
         if (elapsedTime > std::chrono::seconds(30)) {
             spdlog::error("Update process timed out after 30 seconds.");
             break;
         }
     }
-
-    // Cleanup after update.
-    // SteamAPI_RunCallbacks();
 
     return 0;
 }

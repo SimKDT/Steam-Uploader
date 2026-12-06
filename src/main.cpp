@@ -162,7 +162,7 @@ int main(const int argc, const char *argv[])
     if (!createNewUgc) {
         // no param given, skip
         if (!anyParam) {
-            spdlog::error("All required arguments are empty -- there is nothing to upload.");
+            spdlog::error("All required arguments are empty. There is nothing to upload so skipping.");
             return 0;
 
         // no workshop ID given, skip

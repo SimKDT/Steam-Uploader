@@ -167,17 +167,22 @@ int main(const int argc, const char *argv[])
     const auto language = opts["language"].as<std::string>();
 
     // resolve all paths to absolute paths
-    if (descriptionPath.has_value()) {
-        descriptionPath = fs::canonical(*descriptionPath);
-    }
-    if (previewPath.has_value()) {
-        previewPath = fs::canonical(*previewPath);
-    }
-    if (contentPath.has_value()) {
-        contentPath = fs::canonical(*contentPath);
-    }
-    if (patchNotePath.has_value()) {
-        patchNotePath = fs::canonical(*patchNotePath);
+    try {
+        if (descriptionPath.has_value()) {
+            descriptionPath = fs::canonical(*descriptionPath);
+        }
+        if (previewPath.has_value()) {
+            previewPath = fs::canonical(*previewPath);
+        }
+        if (contentPath.has_value()) {
+            contentPath = fs::canonical(*contentPath);
+        }
+        if (patchNotePath.has_value()) {
+            patchNotePath = fs::canonical(*patchNotePath);
+        }
+    } catch (const std::exception& e) {
+        spdlog::error("Failed to resolve paths: {}", e.what());
+        return 1;
     }
 
     bool anyParam = anyHasValue(descriptionPath, previewPath, contentPath, title, visibility, tags);

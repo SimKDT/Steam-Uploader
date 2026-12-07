@@ -17,7 +17,7 @@ linux:
 
 windows:
 	mkdir -p $(BUILD_DIR)/bin
-	g++ -O2 $(find ./src -name '*.cpp') \
+	g++ -O2 $$(find ./src -name '*.cpp') \
 		-o $(BUILD_DIR)/bin/SteamUploader.exe \
 		-I. \
 		-I./packages/steam/public \
@@ -28,14 +28,14 @@ windows:
 		-L./packages/steam/redistributable_bin/win64 -lsteam_api64 \
 		-L./curl-prebuilt/lib -lcurl \
 		-lws2_32 -lwldap32 -lwinmm -lcrypt32 \
-		-Wl,-rpath,'$ORIGIN' \
+		-Wl,-rpath,'$$ORIGIN' \
 		-static-libgcc -static-libstdc++ \
 		-pthread \
 		-DPROJECT_NAME="\"SteamUploader\"" \
 		-DPROJECT_DESCRIPTION="\"A CLI tool to update UGC on the Steam workshop\"" \
-		-DPROJECT_VERSION="\"0.6.0\"" \
-		-DPROJECT_VERSION_MAJOR=0 \
-		-DPROJECT_VERSION_MINOR=6 \
+		-DPROJECT_VERSION="\"1.0.0\"" \
+		-DPROJECT_VERSION_MAJOR=1 \
+		-DPROJECT_VERSION_MINOR=0 \
 		-DPROJECT_VERSION_PATCH=0
 
 test:

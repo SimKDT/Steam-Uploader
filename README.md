@@ -143,41 +143,45 @@ Check out these projects below:
 
 ## Building
 
+Run the following commands from the repository root. The Steamworks SDK is
+included in `packages/steam`.
+
+### Linux
+
+Install GNU Make, a C++23 compiler, CMake 3.30 or newer, Ninja, and [vcpkg](https://learn.microsoft.com/en-us/vcpkg/get_started/get-started). 
+
+You need to install specific dependencies:
+```bash
+sudo apt-get update
+sudo apt-get install -y g++ cmake ninja-build zip libcurl4-openssl-dev nlohmann-json3-dev
+```
+
+Set `VCPKG_ROOT` to your bootstrapped vcpkg directory, then build:
+
+```bash
+export VCPKG_ROOT=/path/to/vcpkg
+make linux
+```
+
+Dependencies are installed from `vcpkg.json`. The build is placed in `build/bin/`. The Steam `libsteam_api.so` is copied alongside the executable. Both need to be shipped together.
+
+### Windows
+
 > [!IMPORTANT]
-> This section may need updating. Currently the Windows CMake process isn't confirmed working and was ditched for release mode as it took us actual weeks to try and make it work, so it was ditched in favour of using v0.4.0 release process for Windows.
+> The CMake process for Windows was an absolute pain to try and get to work, just for us to fail doing so correctly (due to static/dynamic library mixing and CMake sucking ass). As such we went with ditching it completely for Windows and using a manual g++ build instead. Feel free to contribute to this project if you have the correct process for building this project on Windows with CMake.
 
-> [!NOTE]
-> Using MSVC toolchain is not fully supported, use it at your own risk! MinGW is recommended on Windows, using the `x64-mingw-static` vcpkg triplet.
+Install Bash, GNU Make, and 64-bit MinGW. Clone spdlog, nlohmann/json, and cxxopts into `packages/`, and unpack the MinGW curl build into `curl-prebuilt/`. See the [release workflow](.github/workflows/release.yml) for the details.
 
-Install and setup vcpkg (only follow the first two steps, skip creating the project directory) - [Install and use packages with CMake](https://learn.microsoft.com/en-us/vcpkg/get_started/get-started.
-An example of what someone might do is this:
-   
-   ```bash
-       cd C:\ && git clone https://github.com/microsoft/vcpkg.git
-       cd vcpkg && bootstrap-vcpkg.bat
-   ```
-   
-   Proceeded by setting `VCPKG_ROOT` environment variable and appending the same vcpkg root directory to the `PATH` environment variable.
-
-The only external dependency that is required to be manually installed is curl.
-Windows users should install [curl for Windows](https://curl.se/windows/).
-Linux users need to add the corresponding libcurl package via the system's package manager.
-
-Building in release mode:
-
-```shell
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+Run the following command to build for Windows:
+```bash
+make windows
 ```
 
-You will want to add onto the first cmake command `-DVCPKG_TARGET_TRIPLET=x64-mingw-static` if you are on Windows and are using MinGW.
+The release workflow copies `steam_api64.dll`, the curl DLLs, and `libwinpthread-1.dll` alongside the executable in `build/bin/`. These need to be shipped together with the binary.
 
-Generating release archives:
+## Changelog
 
-```shell
-cd build
-cpack -G ZIP -C Release
-```
+See [CHANGELOG.md](CHANGELOG.md) for the full list of changes.
 
 ## Contact and license
 

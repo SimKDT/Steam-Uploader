@@ -104,7 +104,7 @@ int Uploader::UpdateItem(const std::optional<fs::path> &descriptionPath,
     success &= SetTags(updateHandle, tags);
     success &= SetUploadLanguage(updateHandle, language);
     if (!success) {
-        return -1;
+        return 1;
     }
 
     // Patch notes

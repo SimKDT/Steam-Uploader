@@ -1,7 +1,9 @@
-.PHONY: help linux windows
+.PHONY: help linux windows test
 .ONESHELL:
 
 SHELL := /bin/bash
+
+BUILD_DIR := build
 
 help:
 	@echo "Steam Uploader"
@@ -10,13 +12,13 @@ help:
 	@echo "  windows     Build Steam Uploader for Windows"
 
 linux:
-	cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-	cmake --build build
+	cmake -S . -B $(BUILD_DIR) -G Ninja -DCMAKE_BUILD_TYPE=Release
+	cmake --build $(BUILD_DIR)
 
 windows:
-	mkdir -p build/bin
+	mkdir -p $(BUILD_DIR)/bin
 	g++ -O2 $(find ./src -name '*.cpp') \
-		-o ./build/bin/SteamUploader.exe \
+		-o $(BUILD_DIR)/bin/SteamUploader.exe \
 		-I. \
 		-I./packages/steam/public \
 		-I./packages/spdlog/include \

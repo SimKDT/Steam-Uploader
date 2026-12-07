@@ -37,3 +37,6 @@ windows:
 		-DPROJECT_VERSION_MAJOR=0 \
 		-DPROJECT_VERSION_MINOR=6 \
 		-DPROJECT_VERSION_PATCH=0
+
+test:
+	uv run pytest

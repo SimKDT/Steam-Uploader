@@ -149,8 +149,8 @@ int Uploader::UpdateItem(const std::optional<fs::path> &descriptionPath,
             spdlog::info("Dry run enabled - timeout after 2 seconds.");
             break;
         }
-        if (elapsedTime > std::chrono::seconds(30)) {
-            spdlog::error("Update process timed out after 30 seconds.");
+        if (elapsedTime > std::chrono::minutes(5)) {
+            spdlog::error("Update process timed out after 5 minutes.");
             return 1;
         }
     }

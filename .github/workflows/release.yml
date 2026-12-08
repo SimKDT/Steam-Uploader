@@ -38,18 +38,18 @@ jobs:
           cd ..
           
           # Download pre-built curl for Windows with DLLs
-          curl -L -o curl-win64.zip "https://curl.se/windows/dl-8.10.1_2/curl-8.10.1_2-win64-mingw.zip"
-          unzip -q curl-win64.zip
-          mv curl-8.10.1_2-win64-mingw curl-prebuilt
+          curl -fL --retry 3 -o curl-win64.zip "https://curl.se/windows/latest.cgi?p=win64-mingw.zip"
+          unzip -q curl-win64.zip -d curl-download
+          mv curl-download/curl-*-win64-mingw curl-prebuilt
 
           # retrieve libwinpthread-1.dll
-          curl -L -o mingw-runtime.7z "https://github.com/niXman/mingw-builds-binaries/releases/download/13.2.0-rt_v11-rev1/x86_64-13.2.0-release-win32-seh-msvcrt-rt_v11-rev1.7z"
+          curl -fL --retry 3 -o mingw-runtime.7z "https://github.com/niXman/mingw-builds-binaries/releases/download/13.2.0-rt_v11-rev1/x86_64-13.2.0-release-win32-seh-msvcrt-rt_v11-rev1.7z"
           7z x mingw-runtime.7z -o./mingw-runtime
           cp ./mingw-runtime/mingw64/bin/libwinpthread-1.dll ./curl-prebuilt/bin/
 
           # Copy DLLs to packages/lib for easy access
           mkdir -p packages/dll
-          cp curl-prebuilt/bin/*.dll packages/dll/ || true
+          cp curl-prebuilt/bin/*.dll packages/dll/
 
         # choco install curl
         # choco install cmake -y
@@ -82,7 +82,7 @@ jobs:
         run: |
           # Copy all required DLLs to the build directory
           Copy-Item "packages/steam/redistributable_bin/win64/steam_api64.dll" -Destination "build/bin/"
-          Copy-Item "curl-prebuilt/bin/*.dll" -Destination "build/bin/" -ErrorAction SilentlyContinue
+          Copy-Item "curl-prebuilt/bin/*.dll" -Destination "build/bin/" -ErrorAction Stop
           
           # List what files are being packaged
           Write-Output "Files being packaged:"

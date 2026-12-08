@@ -77,6 +77,10 @@ if (WIN32)
         target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -static-libgcc -static-libstdc++ -static)
 elseif (UNIX AND NOT APPLE)
         target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -static-libgcc -static-libstdc++)
+        set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
+                BUILD_WITH_INSTALL_RPATH TRUE
+                INSTALL_RPATH "$ORIGIN"
+        )
 endif ()
 
 

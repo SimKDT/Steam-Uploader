@@ -10,14 +10,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - os: ubuntu-24.04
+            artifact: ubuntu-latest
+          - os: windows-latest
+            artifact: windows-latest
 
     steps:
       - uses: actions/checkout@v4
 
       # Get dependencies
       - name: Install dependencies (Linux)
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-24.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y g++ cmake ninja-build zip libcurl4-openssl-dev nlohmann-json3-dev
@@ -26,13 +30,25 @@ jobs:
           cd ./vcpkg && ./bootstrap-vcpkg.sh
           cd ..
 
+      - name: Set up Windows toolchain
+        if: matrix.os == 'windows-latest'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            curl
+            git
+            make
+            unzip
+            mingw-w64-ucrt-x86_64-gcc
+
       - name: Install dependencies (Windows)
         if: matrix.os == 'windows-latest'
-        shell: bash
+        shell: msys2 {0}
         run: |
           cd ./packages
           git clone https://github.com/gabime/spdlog
-          git clone https://github.com/curl/curl
           git clone https://github.com/nlohmann/json
           git clone https://github.com/jarro2783/cxxopts
           cd ..
@@ -42,26 +58,9 @@ jobs:
           unzip -q curl-win64.zip -d curl-download
           mv curl-download/curl-*-win64-mingw curl-prebuilt
 
-          # retrieve libwinpthread-1.dll
-          curl -fL --retry 3 -o mingw-runtime.7z "https://github.com/niXman/mingw-builds-binaries/releases/download/13.2.0-rt_v11-rev1/x86_64-13.2.0-release-win32-seh-msvcrt-rt_v11-rev1.7z"
-          7z x mingw-runtime.7z -o./mingw-runtime
-          cp ./mingw-runtime/mingw64/bin/libwinpthread-1.dll ./curl-prebuilt/bin/
-
-          # Copy DLLs to packages/lib for easy access
-          mkdir -p packages/dll
-          cp curl-prebuilt/bin/*.dll packages/dll/
-
-        # choco install curl
-        # choco install cmake -y
-          # choco install mingw -y
-
-          # git clone https://github.com/Microsoft/vcpkg.git
-          # cd ./vcpkg && ./bootstrap-vcpkg.bat
-          # cd ..
-
       # Build
       - name: Build on Linux
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-24.04'
         shell: bash
         env:
           VCPKG_ROOT: ${{ github.workspace }}/vcpkg
@@ -71,9 +70,10 @@ jobs:
       # Windows build
       - name: Build on Windows
         if: matrix.os == 'windows-latest'
-        shell: bash
+        shell: msys2 {0}
         run: |
           make windows
+          cp /ucrt64/bin/libwinpthread-1.dll build/bin/
 
       # Move and zip built files
       - name: Move and zip built files for Windows
@@ -89,20 +89,47 @@ jobs:
           Get-ChildItem "build/bin/" | Format-Table Name, Length
           
           # Create the zip with executable and all DLLs
-          Compress-Archive -Path "build/bin/*" -DestinationPath "build/bin/SteamUploader-${{ matrix.os }}.zip"
+          Compress-Archive -Path "build/bin/*" -DestinationPath "build/bin/SteamUploader-${{ matrix.artifact }}.zip"
+
+      - name: Smoke test Windows archive
+        if: matrix.os == 'windows-latest'
+        shell: powershell
+        run: |
+          $extract = Join-Path $env:RUNNER_TEMP "steam-uploader-test"
+          Expand-Archive "build/bin/SteamUploader-${{ matrix.artifact }}.zip" -DestinationPath $extract
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $output = Join-Path $env:RUNNER_TEMP "steam-uploader-help.txt"
+          $process = Start-Process -FilePath "$extract/SteamUploader.exe" -ArgumentList "-h" `
+            -WorkingDirectory $env:RUNNER_TEMP -RedirectStandardOutput $output -PassThru
+          if (-not $process.WaitForExit(60000)) {
+            $process.Kill()
+            throw "Windows release smoke test timed out"
+          }
+          if ($process.ExitCode -ne 0 -or -not (Select-String -Path $output -Pattern "Shows help message" -Quiet)) {
+            throw "Windows release smoke test failed with exit code $($process.ExitCode)"
+          }
 
       - name: Move and zip built files for Linux
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-24.04'
         shell: bash
         run: |
           cd build/bin
-          zip -j SteamUploader-${{ matrix.os }}.zip *
+          zip -j SteamUploader-${{ matrix.artifact }}.zip SteamUploader libsteam_api.so
+
+      - name: Smoke test Linux archive
+        if: matrix.os == 'ubuntu-24.04'
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/steam-uploader-test"
+          unzip -q "build/bin/SteamUploader-${{ matrix.artifact }}.zip" -d "$RUNNER_TEMP/steam-uploader-test"
+          cd "$RUNNER_TEMP"
+          env -u LD_LIBRARY_PATH ./steam-uploader-test/SteamUploader -h | grep -F "Shows help message"
 
       # Upload build artifacts
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
-          name: SteamUploader-${{ matrix.os }}
+          name: SteamUploader-${{ matrix.artifact }}
           path: build/bin/SteamUploader*.zip
           if-no-files-found: error
 

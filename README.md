@@ -163,21 +163,21 @@ export VCPKG_ROOT=/path/to/vcpkg
 make linux
 ```
 
-Dependencies are installed from `vcpkg.json`. The build is placed in `build/bin/`. The Steam `libsteam_api.so` is copied alongside the executable. Both need to be shipped together.
+Dependencies are installed from `vcpkg.json`. The build is placed in `build/bin/`. The Steam `libsteam_api.so` is copied alongside the executable and loaded from that directory, regardless of the current working directory. Both need to be shipped together.
 
 ### Windows
 
 > [!IMPORTANT]
 > The CMake process for Windows was an absolute pain to try and get to work, just for us to fail doing so correctly (due to static/dynamic library mixing and CMake sucking ass). As such we went with ditching it completely for Windows and using a manual g++ build instead. Feel free to contribute to this project if you have the correct process for building this project on Windows with CMake.
 
-Install Bash, GNU Make, and 64-bit MinGW. Clone spdlog, nlohmann/json, and cxxopts into `packages/`, and unpack the MinGW curl build into `curl-prebuilt/`. See the [release workflow](.github/workflows/release.yml) for the details.
+Install Bash, GNU Make, and 64-bit MinGW. Clone spdlog, nlohmann/json, and cxxopts into `packages/`, and unpack the MinGW curl build into `curl-prebuilt/`. The release workflow uses the MSYS2 UCRT64 compiler; see the [release workflow](.github/workflows/release.yml) for the details.
 
 Run the following command to build for Windows:
 ```bash
 make windows
 ```
 
-The release workflow copies `steam_api64.dll`, the curl DLLs, and `libwinpthread-1.dll` alongside the executable in `build/bin/`. These need to be shipped together with the binary.
+The release workflow copies `steam_api64.dll`, the curl DLLs, and `libwinpthread-1.dll` alongside the executable in `build/bin/`. These need to be shipped together with the binary. Use the `libwinpthread-1.dll` from the same toolchain used to compile the executable.
 
 ## Changelog
 

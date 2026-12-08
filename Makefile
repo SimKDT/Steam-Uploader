@@ -10,6 +10,9 @@ help:
 	@echo "Available targets:"
 	@echo "  linux       Build Steam Uploader for Linux"
 	@echo "  windows     Build Steam Uploader for Windows"
+	@echo "  release     Create a new release with the specified VERSION"
+	@echo "      VERSION=v<version>  The version of the release to create"
+	@echo "  test        Run the test suite"
 
 linux:
 	cmake -S . -B $(BUILD_DIR) -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -37,6 +40,16 @@ windows:
 		-DPROJECT_VERSION_MAJOR=1 \
 		-DPROJECT_VERSION_MINOR=0 \
 		-DPROJECT_VERSION_PATCH=0
+
+release:
+	ifeq ($(VERSION),)
+		$(error VERSION is not set. Please provide a VERSION, e.g., make release VERSION=v1.0.0)
+	endif
+	git tag -d $(VERSION)
+	git push --delete origin $(VERSION)
+	gh release delete $(VERSION) --yes
+	git tag $(VERSION)
+	git push origin $(VERSION)
 
 test:
 	uv run pytest

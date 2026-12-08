@@ -94,19 +94,21 @@ jobs:
       - name: Smoke test Windows archive
         if: matrix.os == 'windows-latest'
         shell: powershell
+        timeout-minutes: 2
         run: |
           $extract = Join-Path $env:RUNNER_TEMP "steam-uploader-test"
           Expand-Archive "build/bin/SteamUploader-${{ matrix.artifact }}.zip" -DestinationPath $extract
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-          $output = Join-Path $env:RUNNER_TEMP "steam-uploader-help.txt"
-          $process = Start-Process -FilePath "$extract/SteamUploader.exe" -ArgumentList "-h" `
-            -WorkingDirectory $env:RUNNER_TEMP -RedirectStandardOutput $output -PassThru
-          if (-not $process.WaitForExit(60000)) {
-            $process.Kill()
-            throw "Windows release smoke test timed out"
+          Push-Location $env:RUNNER_TEMP
+          try {
+            $output = & "$extract/SteamUploader.exe" -h
+            $exitCode = $LASTEXITCODE
+          } finally {
+            Pop-Location
           }
-          if ($process.ExitCode -ne 0 -or -not (Select-String -Path $output -Pattern "Shows help message" -Quiet)) {
-            throw "Windows release smoke test failed with exit code $($process.ExitCode)"
+          $output | Write-Output
+          if ($exitCode -ne 0 -or -not ($output -match "Shows help message")) {
+            throw "Windows release smoke test failed with exit code $exitCode"
           }
 
       - name: Move and zip built files for Linux

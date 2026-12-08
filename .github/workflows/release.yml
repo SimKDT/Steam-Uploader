@@ -12,9 +12,9 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            artifact: ubuntu-latest
+            artifact: linux
           - os: windows-latest
-            artifact: windows-latest
+            artifact: windows
 
     steps:
       - uses: actions/checkout@v4

@@ -21,7 +21,7 @@ set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
 # Project details
 set(SteamUploader_NAME "SteamUploader")
 set(SteamUploader_DESC "A CLI tool to update UGC on the Steam workshop")
-set(SteamUploader_VERSION 0.6.0)
+set(SteamUploader_VERSION 1.0.0)
 set(SteamUploader_VENDOR "SimKDT")
 
 # CMake build variables

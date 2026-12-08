@@ -42,9 +42,8 @@ windows:
 		-DPROJECT_VERSION_PATCH=0
 
 release:
-	ifeq ($(VERSION),)
-		$(error VERSION is not set. Please provide a VERSION, e.g., make release VERSION=v1.0.0)
-	endif
+	$(if $(strip $(VERSION)),,$(error VERSION is not set. Please provide a VERSION, e.g., make release VERSION=v1.0.0))
+	echo "Creating release for version $(VERSION)"
 	git tag -d $(VERSION)
 	git push --delete origin $(VERSION)
 	gh release delete $(VERSION) --yes
